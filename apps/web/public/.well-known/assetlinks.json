@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.puriflow_logistics.twa",
+      "sha256_cert_fingerprints": [
+        "33:57:3F:06:28:F5:E6:28:5B:6D:E1:64:1F:39:C4:8B:2B:11:97:92:E2:6C:A8:97:33:5C:DD:6C:20:D9:02:42",
+        "DD:75:D8:04:A6:26:15:5B:33:E6:6C:27:E0:6C:A8:D4:35:5C:32:74:E6:5C:D7:A7:D8:B3:2E:99:4A:D7:67:16"
+      ]
+    }
+  }
+]

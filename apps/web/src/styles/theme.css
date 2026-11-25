@@ -1,0 +1,202 @@
+/* Puriflow design tokens — L1 (V10.1 §6, 24 November 2026): Puriflow's own blue, aqua and cyan with a controlled
+   navy, white and neutral surfaces, from the logo (navy #084060, sky #40a0d0, green #80b838). Light and dark are
+   designed apart, not inverted; every text colour is 4.5:1 or more on the surfaces it sits on (tests/l1-contrast.mjs).
+   The token names are the ones every screen already uses, so every screen takes the new look at once. */
+
+:root,
+[data-theme='light'] {
+  /* Tells the browser which way the page is lit, so what it draws itself —
+     a button with no style of ours, a text box, a drop-down, a date
+     picker, a scrollbar — is drawn to match. Without it a dark page got
+     the browser's white buttons under the page's pale text (the office,
+     30 September: the authorisation code's Unlock could not be read). */
+  color-scheme: light;
+  --pf-desk: #e6eef4;
+  --pf-bg: #f4f8fb;
+  --pf-surface: #ffffff;
+  --pf-surface-2: #f9fbfd;
+  --pf-inset: #eef4f8;
+  --pf-border: #dce6ee;
+  --pf-border-strong: #c5d4e0;
+  --pf-hairline: #eaf0f5;
+  --pf-ink: #0d2436;
+  --pf-ink-2: #3e566a;
+  --pf-muted: #5b7184;
+  /* L1: the header is a light surface with navy words (the flat navy bar is not approved, V10.1 §6). */
+  --pf-header: #ffffff;
+  --pf-header-ink: #0a4163;
+  --pf-header-kicker: #1f6f9e;
+  --pf-header-line: #e1eaf1;
+  --pf-header-chip-bg: #f1f6fa;
+  --pf-header-chip-line: #d6e3ec;
+  --pf-header-chip-hover: #e4eef5;
+  /* Navy kept for small, deliberate fills (an active choice, a brand figure): white words on it. */
+  --pf-navy: #0a4163;
+  --pf-on-navy: #ffffff;
+  --pf-brand: #0a4163;
+  --pf-action: #087482;
+  --pf-action-ink: #087482;
+  --pf-action-bg: #e3f3f5;
+  --pf-aqua: #2bb3c0;
+  --pf-cyan: #41a0d0;
+  --pf-focus: #2b8fd0;
+  --pf-blue-ink: #1767a0;
+  --pf-blue-bg: #e6f2fa;
+  --pf-blue-line: #bfddf0;
+  --pf-amber-ink: #94571a;
+  --pf-amber-bg: #fcf3e7;
+  --pf-amber-line: #efd9b9;
+  --pf-green-ink: #3c6b14;
+  --pf-green-bg: #eef6e4;
+  --pf-green-line: #cfe4b4;
+  --pf-red-ink: #8c3223;
+  --pf-red-bg: #fbf1ef;
+  --pf-red-line: #e3c3bd;
+  --pf-neutral-bg: #e8eff4;
+  --pf-green: #80b838;
+  --pf-sky: #41a0d0;
+  --pf-purple-ink: #5b3fa8;
+  --pf-purple-bg: #efebfa;
+  --pf-purple-line: #cfc2ee;
+  --pf-shadow: 0 1px 2px rgba(13, 36, 54, 0.06), 0 4px 14px rgba(13, 36, 54, 0.05);
+  --pf-sig-invert: 0;
+  /* L1: one type scale, radii and spacing for every screen. */
+  --pf-text-xs: 12px;
+  --pf-text-sm: 13px;
+  --pf-text-md: 15px;
+  --pf-text-lg: 17px;
+  --pf-text-xl: 20px;
+  --pf-text-2xl: 24px;
+  --pf-radius-sm: 8px;
+  --pf-radius-md: 12px;
+  --pf-radius-lg: 16px;
+  --pf-space-1: 4px;
+  --pf-space-2: 8px;
+  --pf-space-3: 12px;
+  --pf-space-4: 16px;
+  --pf-space-5: 24px;
+  --pf-touch: 48px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --pf-desk: #070d14;
+  --pf-bg: #0b131c;
+  --pf-surface: #111b26;
+  --pf-surface-2: #152130;
+  --pf-inset: #0e1822;
+  --pf-border: #223142;
+  --pf-border-strong: #2e4054;
+  --pf-hairline: #1a2735;
+  --pf-ink: #e7eef5;
+  --pf-ink-2: #b3c3d2;
+  --pf-muted: #8da1b4;
+  --pf-header: #0e1823;
+  --pf-header-ink: #e7eef5;
+  --pf-header-kicker: #7fc3e8;
+  --pf-header-line: #1c2937;
+  --pf-header-chip-bg: #16222f;
+  --pf-header-chip-line: #26384a;
+  --pf-header-chip-hover: #1d2c3b;
+  --pf-navy: #245f88;
+  --pf-on-navy: #ffffff;
+  --pf-brand: #8cc8ee;
+  --pf-action: #0b7381;
+  --pf-action-ink: #5fd0de;
+  --pf-action-bg: #0f2c31;
+  --pf-aqua: #3cc6d2;
+  --pf-cyan: #5fb4de;
+  --pf-focus: #5fb4de;
+  --pf-blue-ink: #7dbfe6;
+  --pf-blue-bg: #122839;
+  --pf-blue-line: #22485f;
+  --pf-amber-ink: #e5a863;
+  --pf-amber-bg: #31230f;
+  --pf-amber-line: #57401b;
+  --pf-green-ink: #9bce68;
+  --pf-green-bg: #1c2a12;
+  --pf-green-line: #334e1e;
+  --pf-red-ink: #eda292;
+  --pf-red-bg: #331812;
+  --pf-red-line: #5a2a20;
+  --pf-neutral-bg: #1a2634;
+  --pf-green: #8fcb48;
+  --pf-sky: #5fb4de;
+  --pf-purple-ink: #b49cf0;
+  --pf-purple-bg: #221a38;
+  --pf-purple-line: #3d2f5e;
+  --pf-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --pf-sig-invert: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --pf-desk: #070d14;
+    --pf-bg: #0b131c;
+    --pf-surface: #111b26;
+    --pf-surface-2: #152130;
+    --pf-inset: #0e1822;
+    --pf-border: #223142;
+    --pf-border-strong: #2e4054;
+    --pf-hairline: #1a2735;
+    --pf-ink: #e7eef5;
+    --pf-ink-2: #b3c3d2;
+    --pf-muted: #8da1b4;
+    --pf-header: #0e1823;
+    --pf-header-ink: #e7eef5;
+    --pf-header-kicker: #7fc3e8;
+    --pf-header-line: #1c2937;
+    --pf-header-chip-bg: #16222f;
+    --pf-header-chip-line: #26384a;
+    --pf-header-chip-hover: #1d2c3b;
+    --pf-navy: #245f88;
+    --pf-on-navy: #ffffff;
+    --pf-brand: #8cc8ee;
+    --pf-action: #0b7381;
+    --pf-action-ink: #5fd0de;
+    --pf-action-bg: #0f2c31;
+    --pf-aqua: #3cc6d2;
+    --pf-cyan: #5fb4de;
+    --pf-focus: #5fb4de;
+    --pf-blue-ink: #7dbfe6;
+    --pf-blue-bg: #122839;
+    --pf-blue-line: #22485f;
+    --pf-amber-ink: #e5a863;
+    --pf-amber-bg: #31230f;
+    --pf-amber-line: #57401b;
+    --pf-green-ink: #9bce68;
+    --pf-green-bg: #1c2a12;
+    --pf-green-line: #334e1e;
+    --pf-red-ink: #eda292;
+    --pf-red-bg: #331812;
+    --pf-red-line: #5a2a20;
+    --pf-neutral-bg: #1a2634;
+    --pf-green: #8fcb48;
+    --pf-sky: #5fb4de;
+    --pf-purple-ink: #b49cf0;
+    --pf-purple-bg: #221a38;
+    --pf-purple-line: #3d2f5e;
+    --pf-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+    --pf-sig-invert: 1;
+  }
+}
+
+/* v106: the logo in dark mode is the office's own white one; the navy wordmark is for light. */
+[data-brand-dark] { display: none; }
+[data-theme='dark'] [data-brand-dark] { display: block; }
+[data-theme='dark'] [data-brand-light] { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) [data-brand-dark] { display: block; }
+  :root:not([data-theme='light']) [data-brand-light] { display: none; }
+}
+
+[data-theme='dark'] [data-brand] {
+  background: #eef3f7;
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-sizing: content-box;
+}
+[data-sig] {
+  filter: invert(var(--pf-sig-invert)) hue-rotate(calc(var(--pf-sig-invert) * 180deg));
+}

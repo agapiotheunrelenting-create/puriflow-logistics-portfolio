@@ -1,0 +1,20 @@
+{
+  "name": "@puriflow/android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The native Android shell of the Driver App: the live site inside a Capacitor app, with background GPS while on duty.",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "build:debug": "cd android && ./gradlew assembleDebug",
+    "build:release": "cd android && ./gradlew bundleRelease assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^1.2.26",
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/core": "^8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2"
+  }
+}

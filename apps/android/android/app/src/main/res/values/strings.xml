@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Puriflow Logistics</string>
+    <string name="title_activity_main">Puriflow Logistics</string>
+    <string name="package_name">com.onrender.puriflow_logistics.twa</string>
+    <string name="custom_url_scheme">com.onrender.puriflow_logistics.twa</string>
+</resources>

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+
+# Raw Claude Design handoff export (chat transcripts, source .dc.html,
+# brand asset originals) — not app code, kept local only.
+/chats/
+/project/
+
+# Screenshots the browser tests take (tests/device-lock-ui.mjs and others): looked at, not kept.
+/tests/shots/

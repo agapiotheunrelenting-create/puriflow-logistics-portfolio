@@ -1,0 +1,117 @@
+# ── The native Android app, built on GitHub ─────────────────────────
+# The Driver App's Android shell (apps/android: Capacitor, background
+# GPS) needs the Android SDK to build, which the office does not have.
+# This builds it here, on every push to the branch or by hand (Actions →
+# Android app → Run workflow), and leaves the APK as a downloadable
+# artifact on the run, to install on the drivers' phones directly.
+#
+# No Google Play signing: the office is not publishing on Google Play
+# (27 September). The first version of this file also signed a release
+# for Play, testing for the keystore secret in a step's `if:`; GitHub
+# does not allow secrets there, rejected the whole file, and no build
+# ran at all (debug pass, v73). The debug APK is what gets installed.
+name: Android app
+
+on:
+  push:
+    branches: [claude/ops-integration, main]
+    paths:
+      - 'apps/android/**'
+      - 'apps/web/**'
+      - 'packages/shared/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The action's default installs the legacy "tools" package, which the
+      # SDK repository no longer carries, and the step fails before any
+      # build (run 2). Platform tools only; Gradle fetches the platform and
+      # build tools the project names.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the web app (copied into the shell; the app opens the live site)
+        run: npm run build -w @puriflow/shared && npm run build -w @puriflow/web
+        env:
+          VITE_API_BASE_URL: https://puriflow-logistics-api.onrender.com
+
+      - name: Sync the native project
+        working-directory: apps/android
+        run: npx cap sync android
+
+      - name: Debug APK (installable on any phone for testing)
+        working-directory: apps/android/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      # A1 (the owner, 23 Nov: "APK file, our own key"): the app signed with Puriflow's own permanent key, so each new
+      # build installs over the one on the phone (same key, a higher number) instead of asking to uninstall. The key
+      # lives only in the repository's secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+      # ANDROID_KEY_PASSWORD), never in the code. Secrets cannot be tested in a step's `if:` (v73), so the step itself
+      # says so and stops when they are not there yet; the debug APK above is built either way.
+      - name: Signed release APK (installs over the last one)
+        working-directory: apps/android/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No release key in the repository's secrets yet: the debug APK only."; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/puriflow-release.keystore"
+          ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/puriflow-release.keystore" \
+          ANDROID_VERSION_CODE="$((100 + ${{ github.run_number }}))" \
+          ANDROID_VERSION_NAME="1.${{ github.run_number }}" \
+          ./gradlew assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/puriflow-release.keystore"
+
+      # A1: the signed app sent to the Logistics API, where staff download it (Install the app → Android app). Only from
+      # the live branch, so a test build never replaces what staff install; needs the APP_UPLOAD_TOKEN secret (the same
+      # value as the API's APP_UPLOAD_TOKEN on Render). Without the key or the token there is nothing to send.
+      - name: Send the signed app to the Logistics API
+        if: github.ref == 'refs/heads/claude/ops-integration'
+        # A server still waking up past the retries must not stop the builds being kept below.
+        continue-on-error: true
+        env:
+          APP_UPLOAD_TOKEN: ${{ secrets.APP_UPLOAD_TOKEN }}
+        run: |
+          APK=$(ls apps/android/android/app/build/outputs/apk/release/*.apk 2>/dev/null | grep -v unsigned | head -1 || true)
+          if [ -z "$APK" ] || [ -z "$APP_UPLOAD_TOKEN" ]; then echo "No signed app or no upload token yet: nothing sent."; exit 0; fi
+          curl --fail-with-body -sS -X POST "https://puriflow-logistics-api.onrender.com/app-builds/android" \
+            -H "Authorization: Bearer $APP_UPLOAD_TOKEN" -H "Content-Type: application/vnd.android.package-archive" \
+            -H "X-Version-Code: $((100 + ${{ github.run_number }}))" -H "X-Version-Name: 1.${{ github.run_number }}" \
+            --data-binary "@$APK" --retry 4 --retry-delay 30 --retry-all-errors --max-time 600
+
+      # A1 (24 Nov): 72 builds kept for 90 days each filled the repository's artifact storage and failed the run after
+      # a good build. Kept a week now, and a full store no longer fails the build: staff download the signed app from
+      # the Logistics API (step below), not from here.
+      - name: Keep the builds
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: puriflow-logistics-android
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            apps/android/android/app/build/outputs/apk/debug/*.apk
+            apps/android/android/app/build/outputs/apk/release/*.apk
